@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - Forma_0.2_Studio_source.zip
+      - 'Forma_0.2_Studio_source*.zip'
       - .github/workflows/build.yml
   workflow_dispatch:
 permissions:
@@ -17,8 +17,9 @@ jobs:
       - name: Extract source project
         shell: pwsh
         run: |
-          if (!(Test-Path 'Forma_0.2_Studio_source.zip')) { throw 'Upload Forma_0.2_Studio_source.zip to the repository root first.' }
-          Expand-Archive -LiteralPath 'Forma_0.2_Studio_source.zip' -DestinationPath extracted
+          $archives = @(Get-ChildItem -LiteralPath . -File -Filter 'Forma_0.2_Studio_source*.zip')
+          if ($archives.Count -ne 1) { throw 'Expected exactly one Forma 0.2 source archive in the repository root.' }
+          Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath extracted
           if (!(Test-Path 'extracted/Forma_0.2/Cargo.toml')) { throw 'Unexpected source layout' }
       - name: Rust toolchain
         shell: pwsh
